@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">短剧滚动助手</string>
+    <string name="accessibility_description">点击悬浮按钮后，尝试滚动当前前台页面。</string>
+</resources>

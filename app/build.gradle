@@ -1,0 +1,26 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.example.redfruitscroll'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.example.redfruitscroll'
+        minSdk 24
+        // Sample uses ordinary Service startup from the visible Activity.
+        // Raise targetSdk and add an appropriate foreground-service type
+        // if you need a production-grade long-running service.
+        targetSdk 32
+        versionCode 1
+        versionName '1.0'
+    }
+    dependencies {
+        // Shizuku API
+        implementation "dev.rikka.shizuku:api:13.1.5"
+
+        // Shizuku Provider
+        implementation "dev.rikka.shizuku:provider:13.1.5"
+    }
+}

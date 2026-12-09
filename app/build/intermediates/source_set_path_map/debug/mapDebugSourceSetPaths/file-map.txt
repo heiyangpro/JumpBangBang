@@ -1,0 +1,7 @@
+com.example.redfruitscroll.app-pngs-0 D:\Android_project\RedFruitScrollHelper\RedFruitScrollHelper\app\build\generated\res\pngs\debug
+com.example.redfruitscroll.app-resValues-1 D:\Android_project\RedFruitScrollHelper\RedFruitScrollHelper\app\build\generated\res\resValues\debug
+com.example.redfruitscroll.app-packageDebugResources-2 D:\Android_project\RedFruitScrollHelper\RedFruitScrollHelper\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
+com.example.redfruitscroll.app-packageDebugResources-3 D:\Android_project\RedFruitScrollHelper\RedFruitScrollHelper\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
+com.example.redfruitscroll.app-debug-4 D:\Android_project\RedFruitScrollHelper\RedFruitScrollHelper\app\build\intermediates\merged_res\debug\mergeDebugResources
+com.example.redfruitscroll.app-debug-5 D:\Android_project\RedFruitScrollHelper\RedFruitScrollHelper\app\src\debug\res
+com.example.redfruitscroll.app-main-6 D:\Android_project\RedFruitScrollHelper\RedFruitScrollHelper\app\src\main\res
