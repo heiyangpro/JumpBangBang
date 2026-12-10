@@ -46,27 +46,6 @@ public class ScrollAccessibilityService extends AccessibilityService {
     private final java.util.concurrent.atomic.AtomicBoolean scrolling =
             new java.util.concurrent.atomic.AtomicBoolean(false);
 
-
-    /**
-     * 第一阶段发送的滚轮事件数量。
-     */
-    private static final int FIRST_WHEEL_STEPS = 1;
-
-    /**
-     * 第二阶段发送的滚轮事件数量。
-     */
-    private static final int SECOND_WHEEL_STEPS = 13;
-
-    /**
-     * 两个阶段之间的等待时间。
-     */
-    private static final long FIRST_STEP_DELAY_MS = 300L;
-
-    /**
-     * 第二阶段内部相邻滚轮事件的间隔。
-     */
-    private static final long STEP_DELAY_MS = 45L;
-
     /**
      * 纵向滚轮方向。
      */
@@ -91,7 +70,8 @@ public class ScrollAccessibilityService extends AccessibilityService {
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
 
-
+        // 不监听广告，不自动触发。
+        // 仅响应用户点击悬浮窗按钮的操作。
         if (event == null || event.getPackageName() == null) {
             return;
         }
@@ -102,8 +82,7 @@ public class ScrollAccessibilityService extends AccessibilityService {
                 "ScrollHelper",
                 "前台应用包名：" + foregroundPackage
         );
-        // 不监听广告，不自动触发。
-        // 仅响应用户点击悬浮窗按钮的操作。
+
     }
 
     @Override
