@@ -4,6 +4,21 @@
 
 > 本项目目前处于实验/测试阶段，实际效果会受到 Android 版本、设备厂商以及目标应用页面行为的影响。
 
+## APK 下载
+
+**下载最新 APK：** [JumpBangBang.apk](https://github.com/heiyangpro/JumpBangBang/releases/latest/download/JumpBangBang.apk)
+
+也可以前往 [GitHub Releases 发布页](https://github.com/heiyangpro/JumpBangBang/releases) 查看版本说明和历史版本。
+
+> **注意：** 下载链接需要在 Release 中上传名为 `JumpBangBang.apk` 的 APK 附件后才会生效。如果链接暂时无法下载，请先查看 [Releases 发布页](https://github.com/heiyangpro/JumpBangBang/releases)，或从下方源码构建。
+
+### 安装说明
+
+1. 在 Android 手机上下载 APK 文件。
+2. 如果系统提示风险或禁止安装，请仅在确认 APK 来源可信后，按系统提示允许本次安装或允许当前来源安装应用。
+3. 打开 APK 完成安装。若手机提示“无法安装”或与现有版本冲突，可先确认 Android 版本是否满足要求，以及已安装版本是否使用相同签名。
+4. 安装后按下方“安装与使用”章节配置 Shizuku、悬浮窗和无障碍权限。
+
 ## 功能
 
 - 半透明悬浮球，可拖动到屏幕合适的位置。
@@ -68,6 +83,7 @@ gradlew.bat assembleDebug
 
 ## 常见问题
 
+- **下载链接打不开：** 请查看 [Releases 发布页](https://github.com/heiyangpro/JumpBangBang/releases)。如果尚未发布带 APK 附件的 Release，最新版本直链暂时不可用。
 - **提示 Shizuku 未运行：** 先打开 Shizuku，确认服务状态为运行中，再回到本应用重试。
 - **Shizuku 权限未授予：** 在本应用中重新申请，并在 Shizuku 弹窗中允许。
 - **悬浮球没有出现：** 检查系统设置中的“显示在其他应用上层”权限。
