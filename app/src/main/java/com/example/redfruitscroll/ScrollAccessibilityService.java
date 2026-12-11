@@ -70,19 +70,30 @@ public class ScrollAccessibilityService extends AccessibilityService {
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
 
-        // 不监听广告，不自动触发。
-        // 仅响应用户点击悬浮窗按钮的操作。
         if (event == null || event.getPackageName() == null) {
             return;
         }
 
-        foregroundPackage = event.getPackageName().toString();
+        String packageName = event.getPackageName().toString();
 
-        android.util.Log.d(
-                "ScrollHelper",
-                "前台应用包名：" + foregroundPackage
-        );
+        // 只用目标应用的事件更新目标包名，
+        // 避免悬浮窗或其他应用的事件覆盖有效状态。
+        if (PACKAGE_DOUYIN.equals(packageName)
+                || PACKAGE_HONGGUO.equals(packageName)) {
 
+            foregroundPackage = packageName;
+
+            android.util.Log.d(
+                    "ScrollHelper",
+                    "目标应用状态已更新：" + packageName
+            );
+
+        } else {
+            android.util.Log.d(
+                    "ScrollHelper",
+                    "忽略非目标应用事件：" + packageName
+            );
+        }
     }
 
     @Override
@@ -99,69 +110,105 @@ public class ScrollAccessibilityService extends AccessibilityService {
     public boolean scrollCurrentScreen() {
 
         if (!Shizuku.pingBinder()) {
+            android.util.Log.e(
+                    "ScrollHelper",
+                    "拒绝滚动：Shizuku Binder 不可用"
+            );
             return false;
         }
 
         if (Shizuku.checkSelfPermission()
                 != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+
+            android.util.Log.e(
+                    "ScrollHelper",
+                    "拒绝滚动：Shizuku 权限未授予"
+            );
             return false;
         }
 
         final String packageName = foregroundPackage;
 
-        final boolean isDouyin =
-                PACKAGE_DOUYIN.equals(packageName);
+        final boolean isDouyin = PACKAGE_DOUYIN.equals(packageName);
+        final boolean isHongguo = PACKAGE_HONGGUO.equals(packageName);
 
-        final boolean isHongguo =
-                PACKAGE_HONGGUO.equals(packageName);
-
-        // 未识别应用时，不执行连续滚动，避免误操作
         if (!isDouyin && !isHongguo) {
+            android.util.Log.e(
+                    "ScrollHelper",
+                    "拒绝滚动：不是目标应用，当前包名=" + packageName
+            );
             return false;
         }
 
         long now = android.os.SystemClock.elapsedRealtime();
 
-        // 抖音增加冷却时间
         if (isDouyin
                 && now - lastTriggerTime < DOUYIN_COOLDOWN_MS) {
+
+            android.util.Log.w(
+                    "ScrollHelper",
+                    "拒绝滚动：抖音触发冷却中"
+            );
             return false;
         }
 
-        // 正在执行时，不接受新的滚动请求
         if (!scrolling.compareAndSet(false, true)) {
+            android.util.Log.w(
+                    "ScrollHelper",
+                    "拒绝滚动：上一个滚动任务仍处于执行状态"
+            );
             return false;
         }
 
         lastTriggerTime = now;
 
-        scrollExecutor.execute(() -> {
-            try {
-                if (isDouyin) {
-                    // 抖音：只发送一次
-                    executeWheelCommand();
-
-                } else {
-                    // 红果：连续发送 13 次
-                    for (int i = 0;
-                         i < HONGGUO_WHEEL_STEPS;
-                         i++) {
-
+        try {
+            scrollExecutor.execute(() -> {
+                try {
+                    if (isDouyin) {
                         executeWheelCommand();
+                    } else {
+                        for (int i = 0; i < HONGGUO_WHEEL_STEPS; i++) {
+                            executeWheelCommand();
 
-                        if (i < HONGGUO_WHEEL_STEPS - 1) {
-                            Thread.sleep(HONGGUO_STEP_DELAY_MS);
+                            if (i < HONGGUO_WHEEL_STEPS - 1) {
+                                Thread.sleep(HONGGUO_STEP_DELAY_MS);
+                            }
                         }
                     }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    android.util.Log.w(
+                            "ScrollHelper",
+                            "滚动任务被中断",
+                            e
+                    );
+                } catch (RuntimeException e) {
+                    android.util.Log.e(
+                            "ScrollHelper",
+                            "滚动任务执行异常",
+                            e
+                    );
+                } finally {
+                    scrolling.set(false);
+                    android.util.Log.d(
+                            "ScrollHelper",
+                            "滚动任务结束，scrolling=false"
+                    );
                 }
+            });
 
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+        } catch (java.util.concurrent.RejectedExecutionException e) {
+            // 任务提交失败时，必须恢复状态，否则后续请求可能一直被拒绝。
+            scrolling.set(false);
 
-            } finally {
-                scrolling.set(false);
-            }
-        });
+            android.util.Log.e(
+                    "ScrollHelper",
+                    "滚动任务提交失败：线程池拒绝任务",
+                    e
+            );
+            return false;
+        }
 
         return true;
     }
