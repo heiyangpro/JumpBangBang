@@ -2,7 +2,6 @@
 package com.example.redfruitscroll;
 
 import android.accessibilityservice.AccessibilityService;
-import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.accessibility.AccessibilityEvent;
@@ -28,7 +27,7 @@ public class ScrollAccessibilityService extends AccessibilityService {
             "com.phoenix.read";
 
     // 红果连续滚动次数
-    private static final int HONGGUO_WHEEL_STEPS = 13;
+    private static final int DEFAULT_HONGGUO_WHEEL_STEPS = 13;
 
     // 红果滚轮事件发送间隔
     private static final long HONGGUO_STEP_DELAY_MS = 45L;
@@ -168,10 +167,12 @@ public class ScrollAccessibilityService extends AccessibilityService {
                     if (isDouyin) {
                         executeWheelCommand();
                     } else {
-                        for (int i = 0; i < HONGGUO_WHEEL_STEPS; i++) {
+                        int wheelSteps = getHongguoWheelSteps();
+
+                        for (int i = 0; i < wheelSteps; i++) {
                             executeWheelCommand();
 
-                            if (i < HONGGUO_WHEEL_STEPS - 1) {
+                            if (i < wheelSteps - 1) {
                                 Thread.sleep(HONGGUO_STEP_DELAY_MS);
                             }
                         }
@@ -288,7 +289,18 @@ public class ScrollAccessibilityService extends AccessibilityService {
                 ).show()
         );
     }
-
+    /**
+     * 获取用户设置的红果滚动级别。
+     */
+    private int getHongguoWheelSteps() {
+        return getSharedPreferences(
+                "scroll_settings",
+                MODE_PRIVATE
+        ).getInt(
+                "hongguo_wheel_steps",
+                DEFAULT_HONGGUO_WHEEL_STEPS
+        );
+    }
     @Override
     public void onDestroy() {
         if (instance == this) {
